@@ -8,8 +8,10 @@ class Debouncer {
 
   Debouncer({required this.duration});
 
+  void cancel() => _timer?.cancel();
+
   void debounce(VoidCallback callback) {
-    _timer?.cancel();
+    cancel();
     _timer = Timer(duration, callback);
   }
 }

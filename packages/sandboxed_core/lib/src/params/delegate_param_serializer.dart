@@ -13,16 +13,25 @@ abstract interface class ParamSerializer<T> {
   ///
   /// Returns [null] if the value is not serializable
   factory ParamSerializer.primitive() {
-    return DelegateParamSerializer<T>(
-      serialize: (value) {
-        try {
-          return jsonEncode(value);
-        } catch (e) {
-          return null;
-        }
-      },
-      deserialize: (json) => json as T?,
-    );
+    return PrimitiveParamSerializer<T>();
+  }
+}
+
+class PrimitiveParamSerializer<T> implements ParamSerializer<T> {
+  @override
+  String? $serialize(T value) {
+    try {
+      return jsonEncode(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  T? $deserialize(dynamic json) {
+    if (T == double && json is num) return json.toDouble() as T;
+
+    return json is T ? json : null;
   }
 }
 

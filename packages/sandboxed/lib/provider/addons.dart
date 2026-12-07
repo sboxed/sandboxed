@@ -1,10 +1,10 @@
+import 'dart:convert';
 import 'dart:developer';
 
-import 'package:flat/flat.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sandboxed/addons/addon.dart';
-import 'package:sandboxed/widgets/revive.dart';
+import 'package:sandboxed/routing/state_query.dart';
 
 List<Addon> addonList(Ref ref) {
   return [];
@@ -48,12 +48,7 @@ class AddonQuery extends Notifier<String?> {
       }
     }
 
-    final query = flatten(state) //
-        .entries
-        .map((e) => '${e.key}:${e.value}')
-        .join(';');
-
-    return query;
+    return state.isEmpty ? '' : jsonEncode(state);
   }
 
   void _update() {
@@ -73,15 +68,7 @@ class AddonQuery extends Notifier<String?> {
   }
 
   void applyDeeplink(String global) {
-    final parts = global.split(';');
-    final entries = parts.map(
-      (e) {
-        final [key, value] = e.split(':');
-        return MapEntry(key, revive(value));
-      },
-    );
-
-    final map = unflatten(Map.fromEntries(entries));
+    final map = decodeStateQuery(global);
 
     for (final addon in _addons) {
       final state = map[addon.id];
