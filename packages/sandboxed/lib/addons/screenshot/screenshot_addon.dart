@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:sandboxed/addons/mixins/decorator_addon.dart';
 import 'package:sandboxed/addons/addon.dart';
+import 'package:sandboxed/src/capture_png.dart';
 import 'package:sandboxed/toolbar/toolbar_addon_mixin.dart';
 import 'package:sandboxed/toolbar/toolbar_button.dart';
 import 'package:sandboxed_core/decorator.dart';
@@ -67,14 +67,11 @@ final class ScreenshotAddon extends Addon
 
       if (renderObject == null) return;
 
-      final image = await renderObject.toImage(pixelRatio: pixelRatio);
+      final bytes = await capturePng(renderObject, pixelRatio);
       _screenshotting.value = false;
 
-      final bytes = await image.toByteData(format: ImageByteFormat.png);
-      if (bytes == null) return;
-
       final item = DataWriterItem();
-      item.add(Formats.png(bytes.buffer.asUint8List()));
+      item.add(Formats.png(bytes));
       await SystemClipboard.instance?.write([item]);
     } finally {
       _screenshotting.value = false;
