@@ -4,6 +4,24 @@ import re
 import subprocess
 from pathlib import Path
 
+def dependency_constraints(pubspec):
+    sections = re.findall(
+        r"^(?:dependencies|dev_dependencies|dependency_overrides):[^\n]*\n"
+        r"(.*?)(?=^[^\s#]|\Z)",
+        pubspec,
+        re.M | re.S,
+    )
+
+    for section in sections:
+        entries = re.findall(
+            r"^  (\w+):[ \t]*([^\n]*)",
+            section,
+            re.M,
+        )
+
+        for name, constraint in entries:
+            yield name, constraint.partition("#")[0].strip()
+
 root = Path(__file__).resolve().parents[2]
 version = (root / "version.txt").read_text().strip()
 manifest = json.loads((root / ".release-please-manifest.json").read_text())
@@ -35,14 +53,9 @@ for package in packages:
         raise SystemExit(f"{package['name']} must use release version {version}")
 
     pubspec = (Path(package["location"]) / "pubspec.yaml").read_text()
-    dependencies = re.findall(
-        r"^  (\w+):[ \t]*([^\n]+)",
-        pubspec,
-        re.M,
-    )
 
-    for name, constraint in dependencies:
-        if name in public and constraint.split("#", 1)[0].strip() != f"^{version}":
+    for name, constraint in dependency_constraints(pubspec):
+        if name in public and constraint != f"^{version}":
             raise SystemExit(f"{package['name']}: {name} must use ^{version}")
 
 print(f"Validated {len(public)} packages for release {version}")

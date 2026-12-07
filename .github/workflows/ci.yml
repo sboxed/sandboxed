@@ -25,12 +25,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Test release changelog sync
+      - name: Test release scripts
         run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version-file: .fvmrc
           cache: true
 
       - run: flutter pub get
