@@ -54,6 +54,8 @@ class SelectedElementNotifier extends Notifier<String?> {
     return null;
   }
 
+  void clear() => state = null;
+
   void select(String id) {
     state = id;
     ref.notifyListeners();

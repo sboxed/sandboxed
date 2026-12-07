@@ -64,6 +64,15 @@ class ParamValue<T> extends ChangeNotifier {
   }) : _value = value,
        initial = value;
 
+  bool acceptsValue(Object? value) {
+    if (value == null) return !required;
+    if (value is! T) return false;
+
+    final typedValue = value as T;
+
+    return constraints.every((validate) => validate(typedValue));
+  }
+
   void update(T? value) {
     if (required && value == null) {
       throw ArgumentError.notNull('value');

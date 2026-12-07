@@ -46,6 +46,10 @@
         },
         {
           "type": "generic",
+          "path": "packages/sandboxed_cli/lib/src/cli.dart"
+        },
+        {
+          "type": "generic",
           "path": "packages/sandboxed_core/pubspec.yaml"
         },
         {

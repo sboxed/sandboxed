@@ -19,6 +19,7 @@ import 'package:sandboxed/provider/theme_mode.dart';
 import 'package:sandboxed/provider/title.dart';
 import 'package:sandboxed/routing/sandboxed_route_parser.dart';
 import 'package:sandboxed/routing/sandboxed_router_delegate.dart';
+import 'package:sandboxed/src/cli/cli_session.dart';
 import 'package:sandboxed/src/provider/feature_flags.dart';
 import 'package:sandboxed/theme.dart';
 import 'package:sandboxed/widgets/application_scale.dart';
@@ -56,6 +57,7 @@ class Sandboxed extends StatefulWidget {
 
 class _SandboxedState extends State<Sandboxed> {
   SandboxedRouterDelegate? _routerDelegate;
+  SandboxedCliSession? _cli;
   final _routeInformationParser = const SandboxedRouteInformationParser();
 
   @override
@@ -66,6 +68,7 @@ class _SandboxedState extends State<Sandboxed> {
 
   @override
   void dispose() {
+    _cli?.detach();
     _routerDelegate?.dispose();
     super.dispose();
   }
@@ -117,6 +120,10 @@ class _SandboxedState extends State<Sandboxed> {
 
             // Initialize router delegate with ref (only once)
             _routerDelegate ??= SandboxedRouterDelegate(ref: ref);
+
+            if (cliEnabled) {
+              _cli ??= SandboxedCliSession(ref, _routerDelegate!)..attach();
+            }
 
             // Listen to state changes and update router
             ref.listen(selectedElementProvider, (previous, next) {

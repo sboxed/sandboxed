@@ -9,8 +9,12 @@ issue_tracker: https://github.com/sboxed/sandboxed/issues
 environment:
   sdk: ^3.13.0
 
+executables:
+  sandboxed: sandboxed_cli
+
 dependencies:
   args: ^2.7.0
+  vm_service: ^15.0.2
 
 dev_dependencies:
   lints: ^6.1.0

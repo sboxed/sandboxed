@@ -26,6 +26,20 @@ final class ThemeAddon<T> extends Addon
   T get initialValue => themes.values.first;
 
   @override
+  String encode() {
+    return themes.entries.firstWhere((entry) => entry.value == value).key;
+  }
+
+  @override
+  void decode(dynamic state) {
+    if (!themes.containsKey(state)) {
+      throw ArgumentError.value(state, 'theme', 'Unknown theme');
+    }
+
+    value = themes[state] as T;
+  }
+
+  @override
   List<Decorator> decorate(BuildContext context) {
     return [
       Decorator(

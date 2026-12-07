@@ -16,7 +16,20 @@ final class TimeDilationAddon extends Addon
   String get id => "time_dilation";
 
   @override
-  double get initialValue => timeDilation;
+  double get initialValue => 1 / timeDilation;
+
+  @override
+  double encode() => value;
+
+  @override
+  void decode(covariant num state) {
+    if (!state.isFinite || state < 0.1 || state > 4) {
+      throw ArgumentError.value(state, 'speed', 'Expected 0.1 to 4');
+    }
+
+    value = state.toDouble();
+    timeDilation = 1 / value;
+  }
 
   @override
   Widget buildEditor(BuildContext context) {

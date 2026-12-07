@@ -68,7 +68,10 @@ final class AlignmentAddon extends Addon
 
   @override
   void decode(covariant Map<String, dynamic> state) {
-    value = Alignment(state['x'], state['y']);
+    final x = (state['x'] as num?)?.toDouble() ?? value.x;
+    final y = (state['y'] as num?)?.toDouble() ?? value.y;
+
+    value = Alignment(x, y);
   }
 
   @override

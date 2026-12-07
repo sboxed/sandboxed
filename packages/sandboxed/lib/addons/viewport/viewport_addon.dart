@@ -265,6 +265,9 @@ final class ViewportAddon extends Addon
   @override
   List<Widget> get actions => [];
 
+  List<String> get deviceIds =>
+      devices.map((device) => _slugify(device.name)).toList();
+
   @override
   Map<String, dynamic> encode() {
     return {

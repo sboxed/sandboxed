@@ -12,6 +12,8 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
     return ThemeMode.system;
   }
 
+  void setMode(ThemeMode mode) => state = mode;
+
   void next() {
     var index = ThemeMode.values.indexOf(state);
     state = ThemeMode.values[(index + 1) % ThemeMode.values.length];
