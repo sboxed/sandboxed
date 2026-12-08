@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:args/command_runner.dart';
 
+import 'assignments.dart';
 import 'headless_viewer.dart';
 
 class RenderCommand extends Command<int> {
@@ -17,6 +18,21 @@ class RenderCommand extends Command<int> {
         'group',
         splitCommas: false,
         help: 'Catalog group ID or path prefix. Repeat to render more groups.',
+      )
+      ..addMultiOption(
+        'param',
+        splitCommas: false,
+        help: 'Set a story parameter as NAME=JSON. Repeat for more parameters.',
+      )
+      ..addMultiOption(
+        'addon',
+        splitCommas: false,
+        help: 'Set addon state as ID=JSON. Repeat for more addons.',
+      )
+      ..addMultiOption(
+        'setting',
+        splitCommas: false,
+        help: 'Set a viewer setting as NAME=JSON. Repeat for more settings.',
       )
       ..addFlag(
         'list',
@@ -49,6 +65,10 @@ class RenderCommand extends Command<int> {
     final list = options.flag('list');
     final output = options.option('output');
     final outputDir = options.option('output-dir');
+    final overrides = {
+      for (final name in ['param', 'addon', 'setting'])
+        name: parseAssignments(options.multiOption(name), usageException),
+    };
 
     if (options.rest.isNotEmpty) {
       usageException('Specify stories with --story or --group.');
@@ -56,6 +76,10 @@ class RenderCommand extends Command<int> {
 
     if (list && (stories.isNotEmpty || groups.isNotEmpty)) {
       usageException('Use --list on its own to discover story IDs.');
+    }
+
+    if (list && overrides.values.any((values) => values.isNotEmpty)) {
+      usageException('State overrides require --story or --group.');
     }
 
     if (!list && stories.isEmpty && groups.isEmpty) {
@@ -105,6 +129,7 @@ class RenderCommand extends Command<int> {
         'groups': groups,
         'list': list,
         'pixelRatio': ratio,
+        ...overrides,
       },
       (result, temp) async {
         final stories = (result as List).cast<String>();

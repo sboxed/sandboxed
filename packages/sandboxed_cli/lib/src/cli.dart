@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
+import 'package:sandboxed_cli/src/assignments.dart';
 import 'package:sandboxed_cli/src/client.dart';
 import 'package:sandboxed_cli/src/headless_viewer.dart';
 import 'package:sandboxed_cli/src/local_viewer.dart';
@@ -304,10 +305,16 @@ class _ViewerCommand extends Command<int> {
       case 'params':
         arguments['story'] = options.option('story');
         arguments['reset'] = options.flag('reset');
-        arguments['values'] = _assignments(options);
+        arguments['values'] = parseAssignments(
+          options.multiOption('set'),
+          usageException,
+        );
       case 'addons':
       case 'settings':
-        arguments['values'] = _assignments(options);
+        arguments['values'] = parseAssignments(
+          options.multiOption('set'),
+          usageException,
+        );
 
         if (name == 'addons') {
           arguments['reset'] = options.multiOption('reset');
@@ -381,28 +388,6 @@ class _ViewerCommand extends Command<int> {
       {'command': name, 'arguments': arguments},
       (result, _) => result,
     );
-  }
-
-  Map<String, Object?> _assignments(ArgResults options) {
-    final values = <String, Object?>{};
-
-    for (final assignment in options.multiOption('set')) {
-      final separator = assignment.indexOf('=');
-
-      if (separator <= 0) {
-        usageException('Expected NAME=JSON, got $assignment.');
-      }
-
-      final name = assignment.substring(0, separator);
-
-      try {
-        values[name] = jsonDecode(assignment.substring(separator + 1));
-      } on FormatException {
-        usageException('Invalid JSON for $name.');
-      }
-    }
-
-    return values;
   }
 
   void _printResult(Object? result, bool json) {

@@ -86,6 +86,12 @@ void main() {
         selected.addAll(matches);
       }
 
+      final settings = request['setting'] as Map<String, dynamic>;
+
+      if (settings.isNotEmpty) {
+        await viewer.execute('settings', {'values': settings});
+      }
+
       for (final (index, id) in selected.indexed) {
         print(
           '${_progressPrefix}Rendering story ${index + 1}/${selected.length} ($id)',
@@ -96,6 +102,8 @@ void main() {
           id,
           ratio: (request['pixelRatio'] as num?)?.toDouble(),
           trimTransparent: true,
+          params: request['param'] as Map<String, dynamic>,
+          addons: request['addon'] as Map<String, dynamic>,
         );
         File.fromUri(output.resolve('$index.png')).writeAsBytesSync(png);
       }
@@ -144,12 +152,23 @@ Future<List<int>> _capture(
   String story, {
   double? ratio,
   bool trimTransparent = false,
+  Map<String, dynamic> params = const {},
+  Map<String, dynamic> addons = const {},
 }) async {
   final route = Uri.parse(await viewer.execute('open', {'id': story}) as String);
   final id = route.queryParameters['path'];
 
   if (route.path != '/story' || id == null) {
     throw ArgumentError.value(story, 'story', 'Expected a story ID');
+  }
+
+  if (addons.isNotEmpty) {
+    await viewer.execute('addons', {'values': addons, 'reset': <String>[]});
+  }
+
+  if (params.isNotEmpty) {
+    await tester.pump();
+    await viewer.execute('params', {'values': params});
   }
 
   for (var frame = 0; frame < 16; frame++) {
