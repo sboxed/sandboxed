@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -26,6 +27,71 @@ void main() {
     );
 
     expect(_pngSize(cropped!), (1, 1));
+  });
+
+  testWidgets('composites backdrop from outside a scaled capture boundary', (
+    tester,
+  ) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      Center(
+        child: Transform.scale(
+          scale: 1.5,
+          child: SizedBox(
+            width: 140,
+            height: 100,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Row(
+                  textDirection: TextDirection.ltr,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: ColoredBox(color: Color(0xff000000))),
+                    Expanded(child: ColoredBox(color: Color(0xffffffff))),
+                  ],
+                ),
+                RepaintBoundary(
+                  key: key,
+                  child: ClipRect(
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                      child: const SizedBox(width: 60, height: 40),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final pixels = await tester.runAsync(() async {
+      final png = await capturePng(
+        boundary,
+        2,
+        composited: true,
+      );
+      expect(_pngSize(png), (120, 80));
+      final codec = await ui.instantiateImageCodec(png);
+      final frame = await codec.getNextFrame();
+
+      try {
+        return await frame.image.toByteData(
+          format: ui.ImageByteFormat.rawStraightRgba,
+        );
+      } finally {
+        frame.image.dispose();
+        codec.dispose();
+      }
+    });
+
+    expect(pixels!.getUint8((40 * 120 + 20) * 4), lessThan(24));
+    expect(pixels.getUint8((40 * 120 + 60) * 4), inInclusiveRange(100, 160));
+    expect(pixels.getUint8((40 * 120 + 100) * 4), greaterThan(230));
+    expect(pixels.getUint8((40 * 120 + 60) * 4 + 3), 255);
   });
 }
 

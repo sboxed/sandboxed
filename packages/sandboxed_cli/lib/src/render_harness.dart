@@ -154,7 +154,8 @@ Future<Object?> _runRequest(
         viewer,
         id,
         ratio: (request['pixelRatio'] as num?)?.toDouble(),
-        trimTransparent: true,
+        trimTransparent: request['composited'] != true,
+        composited: request['composited'] == true,
         params: request['param'] as Map<String, dynamic>,
         addons: request['addon'] as Map<String, dynamic>,
       );
@@ -183,6 +184,7 @@ Future<Object?> _runCommand(
       viewer,
       story,
       ratio: (arguments['pixelRatio'] as num?)?.toDouble(),
+      composited: arguments['composited'] == true,
     );
 
     return base64Encode(png);
@@ -202,6 +204,7 @@ Future<List<int>> _capture(
   String story, {
   double? ratio,
   bool trimTransparent = false,
+  bool composited = false,
   Map<String, dynamic> params = const {},
   Map<String, dynamic> addons = const {},
 }) async {
@@ -222,6 +225,7 @@ Future<List<int>> _capture(
       id,
       pixelRatio: ratio,
       trimTransparent: trimTransparent,
+      includeBackground: composited,
     ),
   ))!;
 }

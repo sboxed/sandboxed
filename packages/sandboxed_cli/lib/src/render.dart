@@ -25,6 +25,11 @@ class RenderCommand extends Command<int> {
         negatable: false,
         help: 'List the story IDs available to render.',
       )
+      ..addFlag(
+        'composited',
+        negatable: false,
+        help: 'Include the viewer background and backdrop effects.',
+      )
       ..addOption('output', abbr: 'o', help: 'PNG path for a single story.')
       ..addOption('output-dir', help: 'Directory for the rendered PNG files.')
       ..addOption(
@@ -111,6 +116,7 @@ class RenderCommand extends Command<int> {
         'stories': stories,
         'groups': groups,
         'list': list,
+        'composited': options.flag('composited'),
         'pixelRatio': ratio,
         ...overrides,
       },

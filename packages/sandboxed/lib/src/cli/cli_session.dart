@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show Theme, ThemeMode;
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:sandboxed/addons/addon.dart';
 import 'package:sandboxed/addons/interactive_viewer/interactive_viewer_addon.dart';
 import 'package:sandboxed/addons/reload/reload_addon.dart';
@@ -517,7 +517,11 @@ class SandboxedCliSession {
     final id = await _storyId(arguments['story'] as String?);
     final pixelRatio = (arguments['pixelRatio'] as num?)?.toDouble();
     await _nextFrame();
-    final png = await captureStoryFrame(id, pixelRatio: pixelRatio);
+    final png = await captureStoryFrame(
+      id,
+      pixelRatio: pixelRatio,
+      includeBackground: arguments['composited'] == true,
+    );
 
     return base64Encode(png);
   }
@@ -556,9 +560,7 @@ class SandboxedCliSession {
       boundary,
       ratio,
       trimTransparent: trimTransparent,
-      background: includeBackground
-          ? Theme.of(context).scaffoldBackgroundColor
-          : null,
+      composited: includeBackground,
     );
   }
 

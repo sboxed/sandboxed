@@ -8,34 +8,19 @@ Future<Uint8List> capturePng(
   RenderRepaintBoundary boundary,
   double ratio, {
   bool trimTransparent = false,
-  ui.Color? background,
+  bool composited = false,
 }) async {
-  final image = await boundary.toImage(pixelRatio: ratio);
+  final image = composited
+      ? await _captureScene(boundary, ratio)
+      : await boundary.toImage(pixelRatio: ratio);
   ui.Image? cropped;
-  ui.Image? composited;
 
   try {
     if (trimTransparent) {
       cropped = await _cropTransparentEdges(image);
     }
 
-    final frame = cropped ?? image;
-
-    if (background != null) {
-      final recorder = ui.PictureRecorder();
-      ui.Canvas(recorder)
-        ..drawColor(background, ui.BlendMode.src)
-        ..drawImage(frame, ui.Offset.zero, ui.Paint());
-      final picture = recorder.endRecording();
-
-      try {
-        composited = await picture.toImage(frame.width, frame.height);
-      } finally {
-        picture.dispose();
-      }
-    }
-
-    final bytes = await (composited ?? frame).toByteData(
+    final bytes = await (cropped ?? image).toByteData(
       format: ui.ImageByteFormat.png,
     );
 
@@ -43,9 +28,42 @@ Future<Uint8List> capturePng(
 
     return bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
   } finally {
-    composited?.dispose();
     cropped?.dispose();
     image.dispose();
+  }
+}
+
+Future<ui.Image> _captureScene(
+  RenderRepaintBoundary boundary,
+  double ratio,
+) async {
+  final view = boundary.owner?.rootNode;
+  final layer = view?.debugLayer;
+
+  if (view is! RenderView || layer == null) {
+    throw StateError('The story has no painted Flutter view.');
+  }
+
+  // Rasterize the full layer tree in viewport coordinates so backdrop filters
+  // can sample layers painted outside the story's repaint boundary.
+  final toViewport = Matrix4.tryInvert(boundary.getTransformTo(view));
+
+  if (toViewport == null) {
+    throw StateError('The story viewport transform cannot be inverted.');
+  }
+
+  final transform = Matrix4.diagonal3Values(ratio, ratio, 1)
+    ..multiply(toViewport);
+  final builder = ui.SceneBuilder()..pushTransform(transform.storage);
+  final scene = layer.buildScene(builder);
+
+  try {
+    return await scene.toImage(
+      (boundary.size.width * ratio).ceil(),
+      (boundary.size.height * ratio).ceil(),
+    );
+  } finally {
+    scene.dispose();
   }
 }
 

@@ -243,6 +243,11 @@ class _ViewerCommand extends Command<int> {
             mandatory: true,
             help: 'PNG file path.',
           )
+          ..addFlag(
+            'composited',
+            negatable: false,
+            help: 'Include the viewer background and backdrop effects.',
+          )
           ..addOption(
             'pixel-ratio',
             help: 'Override the viewport pixel ratio.',
@@ -341,6 +346,7 @@ class _ViewerCommand extends Command<int> {
       case 'screenshot':
         output = options.option('output')!;
         arguments['story'] = options.option('story');
+        arguments['composited'] = options.flag('composited');
 
         if (options.option('pixel-ratio') case final value?) {
           final ratio = double.tryParse(value);
