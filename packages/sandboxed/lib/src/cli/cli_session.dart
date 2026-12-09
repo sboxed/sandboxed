@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show ThemeMode;
+import 'package:material_ui/material_ui.dart' show Theme, ThemeMode;
 import 'package:sandboxed/addons/addon.dart';
 import 'package:sandboxed/addons/interactive_viewer/interactive_viewer_addon.dart';
 import 'package:sandboxed/addons/reload/reload_addon.dart';
@@ -526,6 +526,7 @@ class SandboxedCliSession {
     String id, {
     double? pixelRatio,
     bool trimTransparent = false,
+    bool includeBackground = false,
   }) async {
     final root = _router.navigatorKey.currentContext;
     final key = cliViewportKey(id);
@@ -555,6 +556,9 @@ class SandboxedCliSession {
       boundary,
       ratio,
       trimTransparent: trimTransparent,
+      background: includeBackground
+          ? Theme.of(context).scaffoldBackgroundColor
+          : null,
     );
   }
 

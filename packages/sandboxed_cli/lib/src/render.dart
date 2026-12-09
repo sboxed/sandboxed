@@ -8,6 +8,7 @@ import 'headless_viewer.dart';
 
 class RenderCommand extends Command<int> {
   RenderCommand(this._projectDirectory) {
+    addStateOptions(argParser);
     argParser
       ..addMultiOption(
         'story',
@@ -18,21 +19,6 @@ class RenderCommand extends Command<int> {
         'group',
         splitCommas: false,
         help: 'Catalog group ID or path prefix. Repeat to render more groups.',
-      )
-      ..addMultiOption(
-        'param',
-        splitCommas: false,
-        help: 'Set a story parameter as NAME=JSON. Repeat for more parameters.',
-      )
-      ..addMultiOption(
-        'addon',
-        splitCommas: false,
-        help: 'Set addon state as ID=JSON. Repeat for more addons.',
-      )
-      ..addMultiOption(
-        'setting',
-        splitCommas: false,
-        help: 'Set a viewer setting as NAME=JSON. Repeat for more settings.',
       )
       ..addFlag(
         'list',
@@ -65,10 +51,7 @@ class RenderCommand extends Command<int> {
     final list = options.flag('list');
     final output = options.option('output');
     final outputDir = options.option('output-dir');
-    final overrides = {
-      for (final name in ['param', 'addon', 'setting'])
-        name: parseAssignments(options.multiOption(name), usageException),
-    };
+    final overrides = parseStateOptions(options, usageException);
 
     if (options.rest.isNotEmpty) {
       usageException('Specify stories with --story or --group.');

@@ -26,7 +26,10 @@ Future<T> withHeadlessViewer<T>(
   try {
     final harness = File.fromUri(temp.uri.resolve('render_test.dart'));
     final requestFile = File.fromUri(temp.uri.resolve('request.json'));
-    await harness.writeAsString(renderHarness(target.uri));
+    final recording = request.containsKey('record');
+    await harness.writeAsString(
+      renderHarness(target.uri, recording: recording),
+    );
     await requestFile.writeAsString(jsonEncode(request));
 
     stderr.writeln('Starting Flutter...');
@@ -37,6 +40,7 @@ Future<T> withHeadlessViewer<T>(
         'test',
         '--reporter=expanded',
         '--dart-define=SANDBOXED_HEADLESS=true',
+        if (recording) '--dart-define=SANDBOXED_RECORDING=true',
         harness.path,
       ],
       // Flutter keys its test compiler cache on Dart defines.

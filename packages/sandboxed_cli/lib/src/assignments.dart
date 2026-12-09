@@ -1,5 +1,34 @@
 import 'dart:convert';
 
+import 'package:args/args.dart';
+
+void addStateOptions(ArgParser parser) {
+  parser
+    ..addMultiOption(
+      'param',
+      splitCommas: false,
+      help: 'Set a story parameter as NAME=JSON. Repeat for more parameters.',
+    )
+    ..addMultiOption(
+      'addon',
+      splitCommas: false,
+      help: 'Set addon state as ID=JSON. Repeat for more addons.',
+    )
+    ..addMultiOption(
+      'setting',
+      splitCommas: false,
+      help: 'Set a viewer setting as NAME=JSON. Repeat for more settings.',
+    );
+}
+
+Map<String, Map<String, Object?>> parseStateOptions(
+  ArgResults options,
+  Never Function(String) usageException,
+) => {
+  for (final name in ['param', 'addon', 'setting'])
+    name: parseAssignments(options.multiOption(name), usageException),
+};
+
 Map<String, Object?> parseAssignments(
   Iterable<String> assignments,
   Never Function(String) usageException,

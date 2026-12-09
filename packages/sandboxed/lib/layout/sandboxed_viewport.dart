@@ -7,6 +7,7 @@ import 'package:sandboxed/provider/params.dart';
 import 'package:sandboxed/provider/persistence.dart';
 import 'package:sandboxed/provider/selected.dart';
 import 'package:sandboxed/routing/sandboxed_router_provider.dart';
+import 'package:sandboxed/src/cli/enabled.dart';
 
 class SandboxedViewport extends ConsumerWidget {
   const SandboxedViewport({super.key});
@@ -27,18 +28,23 @@ class SandboxedViewport extends ConsumerWidget {
     final page = switch (selected) {
       null => const NothingPage(key: ValueKey('nothing')),
       DocumentSelection() => DocumentPage(
-          key: Key('document-$id'),
-          id: id,
-        ),
+        key: Key('document-$id'),
+        id: id,
+      ),
       StorySelection() => () {
-          final params = ref.watch(paramsQueryProvider(id!));
-          return StoryPage(
-            key: Key('story-$id-$params'),
-            id: id,
-            params: params,
-          );
-        }(),
+        final params = cliRecording
+            ? null
+            : ref.watch(paramsQueryProvider(id!));
+
+        return StoryPage(
+          key: Key(cliRecording ? 'story-$id' : 'story-$id-$params'),
+          id: id,
+          params: params,
+        );
+      }(),
     };
+
+    if (cliRecording) return page;
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 200),

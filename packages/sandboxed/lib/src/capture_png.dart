@@ -8,16 +8,34 @@ Future<Uint8List> capturePng(
   RenderRepaintBoundary boundary,
   double ratio, {
   bool trimTransparent = false,
+  ui.Color? background,
 }) async {
   final image = await boundary.toImage(pixelRatio: ratio);
   ui.Image? cropped;
+  ui.Image? composited;
 
   try {
     if (trimTransparent) {
       cropped = await _cropTransparentEdges(image);
     }
 
-    final bytes = await (cropped ?? image).toByteData(
+    final frame = cropped ?? image;
+
+    if (background != null) {
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder)
+        ..drawColor(background, ui.BlendMode.src)
+        ..drawImage(frame, ui.Offset.zero, ui.Paint());
+      final picture = recorder.endRecording();
+
+      try {
+        composited = await picture.toImage(frame.width, frame.height);
+      } finally {
+        picture.dispose();
+      }
+    }
+
+    final bytes = await (composited ?? frame).toByteData(
       format: ui.ImageByteFormat.png,
     );
 
@@ -25,6 +43,7 @@ Future<Uint8List> capturePng(
 
     return bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
   } finally {
+    composited?.dispose();
     cropped?.dispose();
     image.dispose();
   }
