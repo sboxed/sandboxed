@@ -11,14 +11,38 @@ Install with `dart pub global activate sandboxed_cli`; the executable is `sandbo
 
 1. `sandboxed generate` if story files or getters changed.
 2. `sandboxed render --list` prints story IDs. Copy IDs from this output; they are not the display names.
-3. `sandboxed render --story <id> -o /tmp/story.png`, then look at the PNG. Use `--group <id-or-prefix>` with `--output-dir` for a whole component or module.
+3. `sandboxed render --story <id> -o story.png`, then look at the PNG. Use `--group <id-or-prefix>` with `--output-dir` for a whole component or module.
 4. Exercise states with `--param NAME=JSON`, `--addon ID=JSON`, `--setting NAME=JSON`. Values are JSON, so strings need inner quotes: `--param 'title="Long title"'`.
 
 The story is green when the PNG shows the intended widget in every state you set, with no Flutter error screen.
 
+Headless captures preserve soft shadows. PNG captures keep the story's alpha by default. Add `--composited` to `render` or `screenshot` when a backdrop filter samples the viewer behind the story. This captures the composited scene within the viewport.
+
 ## Record motion
 
-`sandboxed record --story <id> -o out.mp4 --duration 3000 --steps steps.json` needs FFmpeg with libx264. Steps are a JSON array of timed actions; `sandboxed record --help` lists every action shape (`tap`, `drag`, `params`, `addons`). Tap targets resolve by string `ValueKey`, so give interactive widgets keys in the story when you plan to record them.
+`sandboxed record --story <id> -o out.mp4 --duration 3000 --steps steps.json` records a three-second clip. It requires FFmpeg on PATH. Choose the output for the intended use.
+
+- Use `.mp4` for lossless RGB via `libx264rgb`. MP4 includes the composited viewer background.
+- Use `.mov` for lossless RGBA via the PNG encoder. This captures the story in isolation and preserves alpha.
+- Use `--compatible` with `.mp4` for wider playback support. This uses `libx264` with 4:2:0 chroma subsampling.
+
+`--steps` takes a JSON array from a file, or `-` for stdin. Each step is exactly `{ "atMs": <int>, "<action>": <payload> }`. `atMs` is non-decreasing and must stay within the last recorded frame (`(frames-1)*1000/fps`). Steps run in order, before the next video frame. Leave enough time after the last step to capture the resulting animation. Omit `--steps` to record motion that starts on mount.
+
+Actions:
+
+```json
+{"atMs":100,"tap":{"key":"play"}}
+{"atMs":150,"tap":{"text":"Continue"}}
+{"atMs":200,"tap":{"point":[0.5,0.5]}}
+{"atMs":250,"drag":{"target":{"key":"slider"},"delta":[-80,0]}}
+{"atMs":300,"params":{"expanded":true,"title":"Hi"}}
+{"atMs":400,"addons":{"theme":"Dark"}}
+```
+
+- Targets for `tap` / `drag.target` are one of: `{"key":"<string ValueKey>"}`, `{"text":"<exact visible text>"}`, or `{"point":[x,y]}` with both axes in `(0,1)` relative to the story viewport.
+- `drag.delta` is `[dx,dy]` in logical screen pixels.
+- `params` / `addons` values are JSON maps of the same shape as CLI `--param` / `--addon` overrides.
+- For key targets, give interactive widgets a string `ValueKey` in the story.
 
 ## Drive a live viewer
 

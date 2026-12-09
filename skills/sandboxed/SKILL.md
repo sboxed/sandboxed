@@ -83,4 +83,4 @@ Generator options go in the viewer's `build.yaml` under `targets.$default.builde
 
 ## Verify with the CLI
 
-To see a story, list story IDs, render PNGs, record MP4s, or drive a running viewer, read [cli.md](cli.md).
+To inspect a story, capture PNGs or video, or drive a running viewer, read [cli.md](cli.md).
