@@ -10,7 +10,7 @@ import 'package:sandboxed_cli/src/local_viewer.dart';
 import 'package:sandboxed_cli/src/record.dart';
 import 'package:sandboxed_cli/src/render.dart';
 
-const _version = '0.2.1'; // x-release-please-version
+const _version = '0.3.0'; // x-release-please-version
 
 class SandboxedCli extends CommandRunner<int> {
   SandboxedCli()
