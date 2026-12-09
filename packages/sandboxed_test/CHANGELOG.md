@@ -1,3 +1,20 @@
+## [0.3.0](https://github.com/sboxed/sandboxed/compare/v0.2.1...v0.3.0) (2026-12-09)
+
+
+### Features
+
+* add live and headless Sandboxed CLI workflows ([fe556ad](https://github.com/sboxed/sandboxed/commit/fe556ad0306764d6d4ef5c29ce841a5b7f2cf48b))
+* **sandboxed_cli:** add lossless video recording formats ([a0037ad](https://github.com/sboxed/sandboxed/commit/a0037ad245d5932394f8ce08713aa2fdb0368c39))
+* **sandboxed_cli:** record stories as MP4 ([70261a9](https://github.com/sboxed/sandboxed/commit/70261a99dcd3141f159dbbc0f5aaf99e6b20f94d))
+* **sandboxed_cli:** support composited story captures ([4a677af](https://github.com/sboxed/sandboxed/commit/4a677af58cfaabe34b851458de8c115225daa7df))
+* **sandboxed_cli:** support state overrides when rendering stories ([2e3ddee](https://github.com/sboxed/sandboxed/commit/2e3ddeeb793e4c2b18586c72b5e18998ea69f2d1))
+
+
+### Bug Fixes
+
+* preserve viewer state in deep links ([5b1d4fb](https://github.com/sboxed/sandboxed/commit/5b1d4fbae3aed95d845a5fb6e8115806739041ba))
+* **sandboxed_cli:** preserve shadows in headless captures ([5353ff0](https://github.com/sboxed/sandboxed/commit/5353ff055a2317b45e785b291f255e0997423932))
+
 ## [0.2.1](https://github.com/sboxed/sandboxed/compare/v0.2.0...v0.2.1) (2026-11-06)
 
 
