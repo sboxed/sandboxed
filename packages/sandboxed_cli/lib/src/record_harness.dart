@@ -17,6 +17,7 @@ Future<Object?> _runRequest(
   final frames = request['frames'] as int;
   final fps = request['fps'] as int;
   final ratio = (request['pixelRatio'] as num?)?.toDouble();
+  final composited = request['composited'] == true;
 
   if (settings.isNotEmpty) {
     await viewer.execute('settings', {'values': settings});
@@ -88,7 +89,7 @@ Future<Object?> _runRequest(
       () => viewer.captureStoryFrame(
         id,
         pixelRatio: ratio,
-        includeBackground: true,
+        includeBackground: composited,
       ),
     );
     if (png == null) return null;

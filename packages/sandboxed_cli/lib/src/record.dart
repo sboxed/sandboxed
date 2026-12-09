@@ -14,7 +14,12 @@ class RecordCommand extends Command<int> {
         'output',
         abbr: 'o',
         mandatory: true,
-        help: 'Output MP4 file path.',
+        help: 'Lossless RGB .mp4 or lossless transparent .mov file path.',
+      )
+      ..addFlag(
+        'compatible',
+        negatable: false,
+        help: 'Use standard H.264 playback for .mp4 with reduced color detail.',
       )
       ..addOption(
         'duration',
@@ -52,7 +57,7 @@ normalized viewport point [x,y]. Drag deltas use logical screen pixels.''',
 
   @override
   String get description =>
-      'Record a story viewport headlessly as an MP4. Requires FFmpeg with libx264.';
+      'Record a story viewport headlessly as an MP4 or MOV. Requires FFmpeg.';
 
   @override
   Future<int> run() async {
@@ -70,9 +75,17 @@ normalized viewport point [x,y]. Drag deltas use logical screen pixels.''',
       usageException('Specify one story with --story.');
     }
 
-    if (!output.path.toLowerCase().endsWith('.mp4')) {
-      usageException('Specify an .mp4 output path.');
-    }
+    final path = output.path.toLowerCase();
+    final compatible = options.flag('compatible');
+    final format = switch (path) {
+      _ when path.endsWith('.mp4') && compatible => _VideoFormat.compatibleMp4,
+      _ when path.endsWith('.mp4') => _VideoFormat.rgbMp4,
+      _ when path.endsWith('.mov') && compatible => usageException(
+        '--compatible requires an .mp4 output path.',
+      ),
+      _ when path.endsWith('.mov') => _VideoFormat.transparentMov,
+      _ => usageException('Specify an .mp4 or .mov output path.'),
+    };
 
     if (duration == null || duration <= 0) {
       usageException('--duration requires a positive integer in milliseconds.');
@@ -102,7 +115,7 @@ normalized viewport point [x,y]. Drag deltas use logical screen pixels.''',
         ),
       ),
     );
-    await _checkFfmpeg();
+    await _checkFfmpeg(format.encoder);
 
     return withHeadlessViewer(
       project,
@@ -113,11 +126,12 @@ normalized viewport point [x,y]. Drag deltas use logical screen pixels.''',
         'frames': frames,
         'fps': fps,
         'pixelRatio': ratio,
+        'composited': format != _VideoFormat.transparentMov,
         ...overrides,
       },
       (_, staging) async {
         stderr.writeln('Encoding $frames frames to ${output.path}...');
-        final video = await _encode(staging, fps);
+        final video = await _encode(staging, fps, format);
         await output.parent.create(recursive: true);
         await video.copy(output.path);
         stdout.writeln(
@@ -207,25 +221,26 @@ normalized viewport point [x,y]. Drag deltas use logical screen pixels.''',
       value.length == 2 &&
       value.every((axis) => axis is num && axis.isFinite);
 
-  Future<void> _checkFfmpeg() async {
+  Future<void> _checkFfmpeg(String encoder) async {
     final ProcessResult result;
 
     try {
       result = await Process.run(
         'ffmpeg',
-        ['-hide_banner', '-h', 'encoder=libx264'],
+        ['-hide_banner', '-h', 'encoder=$encoder'],
       );
     } on ProcessException {
-      throw StateError('Recording requires FFmpeg with libx264 on PATH.');
+      throw StateError('Recording requires FFmpeg with $encoder on PATH.');
     }
 
     if (result.exitCode != 0 ||
-        !result.stdout.toString().startsWith('Encoder libx264 ')) {
-      throw StateError('Recording requires an FFmpeg build with libx264.');
+        !result.stdout.toString().startsWith('Encoder $encoder ')) {
+      throw StateError('Recording requires an FFmpeg build with $encoder.');
     }
   }
 
-  Future<File> _encode(Directory staging, int fps) async {
+  Future<File> _encode(Directory staging, int fps, _VideoFormat format) async {
+    final filename = 'recording.${format.extension}';
     final result = await Process.run(
       'ffmpeg',
       [
@@ -238,15 +253,14 @@ normalized viewport point [x,y]. Drag deltas use logical screen pixels.''',
         '0',
         '-i',
         'frame-%d.png',
-        '-vf',
-        'pad=ceil(iw/2)*2:ceil(ih/2)*2',
         '-c:v',
-        'libx264',
+        format.encoder,
         '-pix_fmt',
-        'yuv420p',
+        format.pixelFormat,
+        ...format.options,
         '-movflags',
         '+faststart',
-        'recording.mp4',
+        filename,
       ],
       workingDirectory: staging.path,
     );
@@ -257,6 +271,39 @@ normalized viewport point [x,y]. Drag deltas use logical screen pixels.''',
       );
     }
 
-    return File.fromUri(staging.uri.resolve('recording.mp4'));
+    return File.fromUri(staging.uri.resolve(filename));
   }
+}
+
+enum _VideoFormat {
+  rgbMp4(
+    'mp4',
+    'libx264rgb',
+    'rgb24',
+    ['-crf', '0'],
+  ),
+  compatibleMp4(
+    'mp4',
+    'libx264',
+    'yuv420p',
+    ['-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2'],
+  ),
+  transparentMov(
+    'mov',
+    'png',
+    'rgba',
+    [],
+  );
+
+  const _VideoFormat(
+    this.extension,
+    this.encoder,
+    this.pixelFormat,
+    this.options,
+  );
+
+  final String extension;
+  final String encoder;
+  final String pixelFormat;
+  final List<String> options;
 }
