@@ -29,7 +29,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sandboxed/src/cli/cli_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class _CaptureBinding extends AutomatedTestWidgetsFlutterBinding {
+  @override
+  bool get disableShadows => false;
+}
+
 void main() {
+  _CaptureBinding();
+
   testWidgets('run Sandboxed headlessly', (tester) async {
     final requestFile = File(Platform.environment[_requestPathEnv]!);
     final request =
