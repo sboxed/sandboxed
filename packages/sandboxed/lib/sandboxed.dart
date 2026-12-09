@@ -85,7 +85,8 @@ class _SandboxedState extends State<Sandboxed> {
 
         return false;
       }(),
-      'Sandboxed should be used in context with root ProviderScope',
+      'Sandboxed creates its own ProviderScope. '
+      'Mount Sandboxed outside any existing ProviderScope.',
     );
 
     return SBNotificationListener(
