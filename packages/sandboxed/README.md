@@ -61,6 +61,16 @@
 
 ---
 
+## Agent Skill
+
+Teach your coding agent to write stories and check them with the `sandboxed` CLI by installing the skill into your project:
+
+```bash
+npx skills add sboxed/sandboxed --skill sandboxed
+```
+
+---
+
 ## Usage
 
 Define a component and its metadata:
