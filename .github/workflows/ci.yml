@@ -42,6 +42,10 @@ jobs:
 
       - run: dart analyze --fatal-infos
 
+      - name: Run CLI tests
+        working-directory: packages/sandboxed_cli
+        run: dart test
+
       - name: Run tests
         run: >-
           dart run melos exec

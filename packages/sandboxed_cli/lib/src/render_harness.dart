@@ -21,21 +21,64 @@ const _requestPathEnv = $requestPathEnv;
 }
 
 const _body = r'''
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart' show Widget;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sandboxed/src/cli/cli_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _CaptureBinding extends AutomatedTestWidgetsFlutterBinding {
+  Zone? _startupTestZone;
+
   @override
   bool get disableShadows => false;
+
+  Future<bool> startApp() async {
+    _startupTestZone = Zone.current;
+
+    try {
+      final started = await super.runAsync(() async {
+        await Future<void>.sync(app.main);
+
+        return true;
+      });
+
+      return started ?? false;
+    } finally {
+      _startupTestZone = null;
+    }
+  }
+
+  @override
+  Future<T?> runAsync<T>(Future<T> Function() callback) {
+    if (_startupTestZone != null) {
+      // Some targets already use runAsync to perform startup I/O.
+      return Future<T>.sync(callback);
+    }
+
+    return super.runAsync(callback);
+  }
+
+  // Keep the widget tree and frames on the test clock while main does real I/O.
+  @override
+  void scheduleAttachRootWidget(Widget rootWidget) {
+    (_startupTestZone ?? Zone.current).run(
+      () => super.scheduleAttachRootWidget(rootWidget),
+    );
+  }
+
+  @override
+  void scheduleWarmUpFrame() {
+    (_startupTestZone ?? Zone.current).run(super.scheduleWarmUpFrame);
+  }
 }
 
 void main() {
-  _CaptureBinding();
+  final binding = _CaptureBinding();
 
   testWidgets('run Sandboxed headlessly', (tester) async {
     final requestFile = File(Platform.environment[_requestPathEnv]!);
@@ -46,7 +89,10 @@ void main() {
     print('${_progressPrefix}Loading the story catalog...');
     SharedPreferences.setMockInitialValues({});
     GoogleFonts.config.allowRuntimeFetching = false;
-    await Future<void>.sync(app.main);
+
+    // runAsync reports startup exceptions to the test framework.
+    if (!await binding.startApp()) return;
+
     await tester.pump();
     await tester.pump();
 
