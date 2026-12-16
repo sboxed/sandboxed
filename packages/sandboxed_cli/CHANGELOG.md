@@ -1,3 +1,11 @@
+## [0.3.1](https://github.com/sboxed/sandboxed/compare/v0.3.0...v0.3.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **cli:** support async main during headless rendering ([#11](https://github.com/sboxed/sandboxed/issues/11)) ([4536f68](https://github.com/sboxed/sandboxed/commit/4536f68add98f96df299c550e740138a5273f864)), closes [#9](https://github.com/sboxed/sandboxed/issues/9)
+* **sandboxed:** clarify ProviderScope mount assertion message ([#10](https://github.com/sboxed/sandboxed/issues/10)) ([eb0d91a](https://github.com/sboxed/sandboxed/commit/eb0d91a82e5892390f775391e108734e9a1dbd8d))
+
 ## [0.3.0](https://github.com/sboxed/sandboxed/compare/v0.2.1...v0.3.0) (2026-12-09)
 
 
